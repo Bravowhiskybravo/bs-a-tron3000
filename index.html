@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BS-A-TRON 3000</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0b0b;
+  --surface: #131313;
+  --surface2: #1a1a1a;
+  --border: #252525;
+  --border2: #333;
+  --accent: #c8ff00;
+  --accent2: #ff3c3c;
+  --accent3: #00cfff;
+  --text: #e2e2e2;
+  --muted: #555;
+  --muted2: #777;
+  --explain-bg: #110f00;
+  --explain-border: #4a3800;
+  --explain-text: #ffd54f;
+  --bs1: #ff3c3c;
+  --bs2: #ff7a00;
+  --bs3: #ffd500;
+  --bs4: #90e000;
+  --bs5: #00cfff;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+body::after {
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+}
+
+/* ── LAYOUT ── */
+.container { max-width: 760px; margin: 0 auto; padding: 36px 20px 100px; }
+
+/* ── HEADER ── */
+.site-header {
+  display: flex; flex-wrap: wrap; align-items: flex-end;
+  justify-content: space-between; gap: 16px;
+  border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px;
+}
+.logo {
+  font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 900;
+  letter-spacing: -1px; line-height: 1;
+}
+.logo .bang { color: var(--accent2); }
+.logo .num  { color: var(--accent); }
+.tagline { color: var(--muted); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 5px; }
+.session-stats { text-align: right; font-size: 10px; color: var(--muted); line-height: 1.9; }
+.session-stats span { color: var(--accent); font-weight: 500; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 2px; margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted); font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 8px 18px; cursor: pointer; margin-bottom: -1px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── CONTROLS ── */
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: flex-end; }
+.input-group { display: flex; flex-direction: column; gap: 4px; }
+label.field-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+input[type="text"], input[type="date"] {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; padding: 10px 14px; outline: none;
+  transition: border-color 0.2s; width: 200px;
+}
+input[type="text"]:focus, input[type="date"]:focus { border-color: var(--accent); }
+input[type="date"] { width: 160px; }
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  background: var(--accent); color: #000;
+  border: none; font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 12px; padding: 11px 20px; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  transition: transform 0.1s, background 0.2s; white-space: nowrap;
+}
+.btn:hover { background: #fff; }
+.btn:active { transform: scale(0.97); }
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border); color: var(--muted2);
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+.btn-danger { background: var(--accent2); }
+.btn-blue { background: var(--accent3); }
+
+/* ── TOGGLE ROW ── */
+.toggle-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px; padding: 11px 14px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.toggle-switch { position: relative; width: 38px; height: 20px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: #222; cursor: pointer; transition: 0.3s; }
+.slider:before {
+  content: ''; position: absolute; width: 14px; height: 14px;
+  left: 3px; bottom: 3px; background: var(--muted); transition: 0.3s;
+}
+input:checked + .slider { background: #1e2b00; }
+input:checked + .slider:before { transform: translateX(18px); background: var(--accent); }
+.toggle-label { font-size: 11px; }
+.toggle-label span { color: var(--muted); }
+
+/* ── MODULE SELECTOR ── */
+.module-toggles { margin-bottom: 24px; }
+.module-toggles summary {
+  color: var(--muted); font-size: 10px; text-transform: uppercase;
+  letter-spacing: 0.1em; cursor: pointer; padding: 6px 0; user-select: none;
+}
+.module-toggles summary:hover { color: var(--text); }
+.toggle-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 0; }
+.mod-check { display: flex; align-items: center; gap: 6px; font-size: 10px; cursor: pointer; color: var(--muted2); transition: color 0.2s; }
+.mod-check:hover { color: var(--text); }
+.mod-check input[type="checkbox"] { accent-color: var(--accent); cursor: pointer; }
+
+/* ── READING AREA ── */
+#reading { display: none; }
+
+/* ── FRAUD SCORE BANNER ── */
+.fraud-banner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 14px 18px; margin-bottom: 3px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.fraud-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px; }
+.fraud-meter { flex: 1; height: 6px; background: var(--border); position: relative; }
+.fraud-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+  transition: width 1s ease;
+}
+.fraud-pct { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; color: var(--accent2); }
+.fraud-note { font-size: 10px; color: var(--muted); }
+
+/* ── READING TIMESTAMP ── */
+.reading-meta {
+  font-size: 10px; color: var(--muted); letter-spacing: 0.08em;
+  padding: 6px 0 14px; text-transform: uppercase;
+}
+
+/* ── MODULE CARD ── */
+.module-card {
+  border: 1px solid var(--border); margin-bottom: 2px;
+  overflow: hidden; animation: slideIn 0.35s ease backwards;
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.module-card.rerolling { animation: flashIn 0.25s ease; }
+@keyframes flashIn { 0%{opacity:0.2} 100%{opacity:1} }
+
+.module-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+  cursor: pointer; user-select: none; gap: 10px;
+}
+.module-header:hover { background: var(--surface2); }
+.module-header-left { display: flex; align-items: center; gap: 10px; }
+.module-title {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent);
+}
+.module-header-right { display: flex; align-items: center; gap: 10px; }
+.module-chevron { color: var(--muted); font-size: 9px; transition: transform 0.2s; }
+.module-card.open .module-chevron { transform: rotate(180deg); }
+.module-body { padding: 14px 16px; display: none; }
+.module-card.open .module-body { display: block; }
+
+/* BS BADGE */
+.bs-badge {
+  display: flex; align-items: center; gap: 2px;
+  font-size: 9px; font-family: 'Syne', sans-serif; font-weight: 700;
+  padding: 2px 7px; letter-spacing: 0.05em; white-space: nowrap;
+}
+
+/* ── MODULE CONTENT ── */
+.highlight-value {
+  font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+  color: var(--text); margin-bottom: 6px;
+}
+.body-text { color: var(--text); line-height: 1.8; }
+.bullet-list { list-style: none; padding: 0; }
+.bullet-list li {
+  padding: 7px 0 7px 16px; position: relative; line-height: 1.7;
+  border-bottom: 1px solid var(--border);
+}
+.bullet-list li:last-child { border-bottom: none; }
+.bullet-list li::before { content:'▸'; position:absolute; left:0; color: var(--accent); }
+
+/* Alignment */
+.alignment-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.alignment-row:last-child { border-bottom: none; }
+.alignment-city { font-family:'Syne',sans-serif; font-weight:700; width:110px; font-size:12px; }
+.alignment-theme { color: var(--muted2); font-size:10px; text-transform:uppercase; flex:1; }
+.alignment-bar { height:3px; background:var(--border); width:80px; position:relative; flex-shrink:0; }
+.alignment-bar-fill { position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width 0.9s ease; }
+.alignment-pct { font-size:11px;color:var(--accent);width:36px;text-align:right; }
+
+/* ── EXPLAIN BOX ── */
+.explain-box {
+  margin-top: 12px; padding: 11px 13px;
+  background: var(--explain-bg); border: 1px solid var(--explain-border);
+  border-left: 3px solid var(--explain-border); display: none;
+}
+.explain-box.visible { display: block; }
+.explain-label { font-size:9px; text-transform:uppercase; letter-spacing:0.12em; color:var(--explain-border); margin-bottom:5px; }
+.explain-text { color: var(--explain-text); font-size:11px; line-height:1.75; }
+
+/* ── FORER PROMPT ── */
+.forer-section { margin-top: 32px; }
+.forer-box { padding: 20px; border: 1px solid var(--border); background: var(--surface); }
+.forer-title { font-family:'Syne',sans-serif; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:14px; }
+.score-options { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+.score-option {
+  background:none; border:1px solid var(--border); color:var(--text);
+  font-family:'IBM Plex Mono',monospace; font-size:12px; padding:9px 13px;
+  cursor:pointer; text-align:left; transition: border-color 0.2s, background 0.2s;
+}
+.score-option:hover { border-color:var(--accent); color:var(--accent); }
+.score-option.selected { border-color:var(--accent); background:#141f00; color:var(--accent); }
+
+/* ── CONFIDENCE CHART ── */
+.confidence-chart { display:none; margin-top:18px; }
+.confidence-chart.visible { display:block; }
+.chart-title { font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin-bottom:12px; }
+.chart-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.chart-label { font-size:11px; width:140px; flex-shrink:0; color:var(--muted2); }
+.chart-bar-wrap { flex:1; height:20px; background:var(--border); position:relative; }
+.chart-bar-fill {
+  position:absolute;left:0;top:0;bottom:0;
+  display:flex; align-items:center; justify-content:flex-end; padding-right:6px;
+  font-size:10px; font-weight:500; transition:width 0.8s ease;
+}
+.chart-bar-you { background: var(--accent); color:#000; }
+.chart-bar-avg { background: var(--muted); color: var(--bg); }
+.chart-bar-forer { background: var(--accent2); color:#fff; }
+.forer-verdict {
+  margin-top:14px; padding:12px; background:var(--explain-bg);
+  border:1px solid var(--explain-border); color:var(--explain-text); font-size:11px; line-height:1.75;
+}
+.forer-verdict strong { color: var(--accent); }
+
+/* ── ACTION BAR ── */
+.action-bar {
+  display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; padding-top:20px;
+  border-top:1px solid var(--border);
+}
+
+/* ── TOAST ── */
+.toast {
+  position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--accent); color:#000; font-family:'Syne',sans-serif; font-weight:700;
+  font-size:12px; padding:10px 24px; letter-spacing:0.06em;
+  opacity:0; transition:opacity 0.25s, transform 0.25s; z-index:1000; pointer-events:none;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── TESTIMONIALS ── */
+.testimonials-strip {
+  margin-bottom: 24px; padding: 14px; border:1px solid var(--border);
+  background: var(--surface); position:relative; overflow:hidden;
+}
+.testimonials-label {
+  font-size:9px; text-transform:uppercase; letter-spacing:0.12em;
+  color:var(--accent2); margin-bottom:10px;
+}
+.testimonial-slide { display:none; }
+.testimonial-slide.active { display:block; animation: fadeSlide 0.4s ease; }
+@keyframes fadeSlide { from{opacity:0;transform:translateX(10px)} to{opacity:1;transform:translateX(0)} }
+.testimonial-stars { color:var(--accent); font-size:12px; margin-bottom:4px; }
+.testimonial-text { font-size:12px; line-height:1.7; font-style:italic; margin-bottom:4px; }
+.testimonial-author { font-size:10px; color:var(--muted); }
+.testimonial-dots { display:flex; gap:5px; margin-top:10px; }
+.t-dot { width:6px;height:6px;background:var(--border);cursor:pointer;transition:background 0.2s; }
+.t-dot.active { background:var(--accent); }
+
+/* ── A/B MODE ── */
+.ab-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media(max-width:580px) { .ab-grid { grid-template-columns:1fr; } }
+.ab-panel { border:2px solid var(--border); padding:16px; transition:border-color 0.3s; }
+.ab-panel.chosen { border-color:var(--accent); }
+.ab-panel-label {
+  font-family:'Syne',sans-serif; font-weight:800; font-size:11px; text-transform:uppercase;
+  letter-spacing:0.12em; color:var(--muted); margin-bottom:12px; display:flex;
+  align-items:center; justify-content:space-between;
+}
+.ab-item { padding:8px 0; border-bottom:1px solid var(--border); font-size:11px; line-height:1.7; }
+.ab-item:last-child { border-bottom:none; }
+.ab-item-label { font-size:9px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin-bottom:2px; }
+.ab-choose-btn {
+  width:100%; margin-top:14px; background:transparent; border:1px solid var(--border);
+  color:var(--muted2); font-family:'IBM Plex Mono',monospace; font-size:11px;
+  padding:9px; cursor:pointer; transition:all 0.2s;
+}
+.ab-choose-btn:hover { border-color:var(--accent); color:var(--accent); }
+.ab-choose-btn.chosen-btn { background:var(--accent); color:#000; border-color:var(--accent); font-weight:700; }
+.ab-reveal {
+  display:none; margin-top:20px; padding:16px; background:var(--explain-bg);
+  border:1px solid var(--explain-border); color:var(--explain-text); font-size:12px; line-height:1.8;
+}
+.ab-reveal.visible { display:block; }
+.ab-controls { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+
+/* ── BIAS ENCYCLOPEDIA ── */
+.bias-search-wrap { position:relative; margin-bottom:16px; }
+.bias-search {
+  width:100%; background:var(--surface); border:1px solid var(--border);
+  color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:13px;
+  padding:10px 14px; outline:none; transition:border-color 0.2s;
+}
+.bias-search:focus { border-color:var(--accent); }
+.bias-count { font-size:10px; color:var(--muted); margin-bottom:12px; }
+.bias-card {
+  border:1px solid var(--border); margin-bottom:2px; overflow:hidden;
+}
+.bias-card-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px; background:var(--surface); cursor:pointer; user-select:none;
+}
+.bias-card-header:hover { background:var(--surface2); }
+.bias-name { font-family:'Syne',sans-serif; font-weight:700; font-size:12px; }
+.bias-tag {
+  font-size:9px; padding:2px 7px; background:var(--border); color:var(--muted2);
+  text-transform:uppercase; letter-spacing:0.08em;
+}
+.bias-body { display:none; padding:14px 16px; border-top:1px solid var(--border); }
+.bias-card.open .bias-body { display:block; }
+.bias-def { margin-bottom:8px; line-height:1.75; }
+.bias-example { font-size:11px; color:var(--muted2); border-left:2px solid var(--border); padding-left:10px; font-style:italic; }
+.bias-used-in { margin-top:10px; font-size:10px; color:var(--accent); }
+
+/* ── INTRO ── */
+.intro-text {
+  font-size:12px; color:var(--muted2); line-height:1.85; margin-bottom:24px;
+  padding:13px; border-left:3px solid var(--border);
+}
+
+/* ── FOOTER ── */
+.footer {
+  margin-top:60px; padding-top:18px; border-top:1px solid var(--border);
+  color:var(--muted); font-size:10px; line-height:1.8;
+}
+
+/* ── MISC ── */
+.divider { height:1px; background:var(--border); margin:20px 0; }
+.empty-state { color:var(--muted); font-size:12px; padding:20px 0; text-align:center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<header class="site-header">
+  <div>
+    <div class="logo">BS-A-TRON <span class="num">3000</span></div>
+    <div class="tagline">Pseudoscience Demonstration Engine &mdash; Educational Use Only</div>
+  </div>
+  <div class="session-stats">
+    Readings generated: <span id="statReadings">0</span><br>
+    Avg. belief score: <span id="statAvg">—</span><br>
+    Session started: <span id="statTime">—</span>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('generator',this)">Generator</button>
+  <button class="tab-btn" onclick="switchTab('ab',this)">A/B Mode</button>
+  <button class="tab-btn" onclick="switchTab('biases',this)">Bias Encyclopedia</button>
+</div>
+
+<!-- ═══════════════════════════ TAB: GENERATOR ═══════════════════════════ -->
+<div class="tab-panel active" id="tab-generator">
+
+  <!-- TESTIMONIALS STRIP -->
+  <div class="testimonials-strip" id="testimonialStrip">
+    <div class="testimonials-label">★ What Our Seekers Are Saying</div>
+    <div id="testimonialSlides"></div>
+    <div class="testimonial-dots" id="testimonialDots"></div>
+  </div>
+
+  <div class="intro-text">
+    This tool replicates the techniques used by horoscopes, cold readers, numerologists,
+    and New Age gurus. Run a reading — then toggle <strong style="color:var(--accent)">Explain Mode</strong>
+    to see exactly how each trick works. Every output is randomly generated.
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="input-group">
+      <label class="field-label">Your Name</label>
+      <input type="text" id="nameInput" placeholder="Enter your name" />
+    </div>
+    <div class="input-group">
+      <label class="field-label">Birth Date</label>
+      <input type="date" id="dobInput" />
+    </div>
+    <div class="input-group" style="justify-content:flex-end">
+      <label class="field-label">&nbsp;</label>
+      <div class="btn-row">
+        <button class="btn" onclick="generateReading()">✦ Generate</button>
+        <button class="btn btn-ghost" id="rerollBtn" onclick="rerollReading()" style="display:none">⟳ Re-roll</button>
+        <button class="btn btn-ghost" onclick="resetReading()">✕ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPLAIN TOGGLE -->
+  <div class="toggle-row">
+    <label class="toggle-switch">
+      <input type="checkbox" id="explainToggle" onchange="toggleExplain()">
+      <span class="slider"></span>
+    </label>
+    <div class="toggle-label">
+      Explain Mode &nbsp;<span>— reveals the psychological trick behind each module</span>
+    </div>
+  </div>
+
+  <!-- MODULE SELECTOR -->
+  <details class="module-toggles">
+    <summary>▸ Configure modules</summary>
+    <div class="toggle-grid" id="moduleGrid"></div>
+  </details>
+
+  <!-- READING OUTPUT -->
+  <div id="reading"></div>
+
+</div>
+
+<!-- ═══════════════════════════ TAB: A/B MODE ═══════════════════════════ -->
+<div class="tab-panel" id="tab-ab">
+  <div class="intro-text">
+    Two readings are generated simultaneously. Pick whichever feels more accurate — then see the reveal.
+    Both are entirely random. The structure is identical.
+  </div>
+  <div class="ab-controls">
+    <div class="input-group">
+      <label class="field-label">Your Name (optional)</label>
+      <input type="text" id="abNameInput" placeholder="Enter your name" />
+    </div>
+    <div class="input-group" style="justify-content:flex-end">
+      <label class="field-label">&nbsp;</label>
+      <button class="btn" onclick="generateAB()">✦ Generate A/B Reading</button>
+    </div>
+  </div>
+  <div id="ab-output"></div>
+</div>
+
+<!-- ═══════════════════════════ TAB: BIASES ═══════════════════════════ -->
+<div class="tab-panel" id="tab-biases">
+  <div class="intro-text">
+    Every cognitive bias and psychological trick exploited by BS-A-TRON 3000 —
+    and by real-world pseudoscience. Search, browse, and understand the mechanisms.
+  </div>
+  <div class="bias-search-wrap">
+    <input type="text" class="bias-search" id="biasSearch" placeholder="Search biases..." oninput="filterBiases()">
+  </div>
+  <div class="bias-count" id="biasCount"></div>
+  <div id="biasCards"></div>
+</div>
+
+</div><!-- /container -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════ DATA ═══════════════════════
+
+const BARNUM = [
+  "You have a strong need for others to like and admire you.",
+  "You tend to be self-critical, even when you're doing well.",
+  "You possess untapped potential that you haven't fully explored.",
+  "You value your independence but also deeply need connection.",
+  "At times you feel unsure about a big decision you've been putting off.",
+  "You adapt your behavior depending on who you're with.",
+  "You are generally reserved, but can be outgoing in the right environment.",
+  "You have a tendency to worry about things you can't control.",
+  "There are moments when you question whether you're on the right path.",
+  "You have a creative side that doesn't always get expressed.",
+  "You are more sensitive than you let on to most people.",
+  "You've experienced a period recently that felt like a turning point.",
+  "You sometimes feel your full capabilities go unrecognized.",
+  "You can be disciplined when motivated, but struggle with routine.",
+  "You pride yourself on thinking independently, yet respect solid arguments.",
+];
+
+const COLD_READING = [
+  "Think of someone important to you. Were things recently left unsaid?",
+  "You've been weighing a decision. Part of you already knows the answer.",
+  "Someone around you hasn't been fully honest — you've sensed it.",
+  "A creative project or idea has been sitting unfinished. It still matters to you.",
+  "You carry a memory of a past version of yourself you haven't fully let go of.",
+  "There's something you want but haven't asked for directly.",
+  "You often hide your true thoughts from people close to you.",
+  "A recent change in your life has brought unexpected clarity.",
+  "You've been feeling the pull between comfort and growth.",
+  "Someone from your past has been on your mind more than usual lately.",
+];
+
+const ZODIAC = [
+  {sign:"Aries",       range:[[3,21],[4,19]],  trait:"bold, impulsive, and driven by passion"},
+  {sign:"Taurus",      range:[[4,20],[5,20]],  trait:"grounded, loyal, and comfort-seeking"},
+  {sign:"Gemini",      range:[[5,21],[6,20]],  trait:"curious, adaptable, and dual-natured"},
+  {sign:"Cancer",      range:[[6,21],[7,22]],  trait:"intuitive, emotionally deep, and protective"},
+  {sign:"Leo",         range:[[7,23],[8,22]],  trait:"magnetic, generous, and driven by recognition"},
+  {sign:"Virgo",       range:[[8,23],[9,22]],  trait:"analytical, detail-oriented, and quietly devoted"},
+  {sign:"Libra",       range:[[9,23],[10,22]], trait:"diplomatic, beauty-seeking, and conflict-averse"},
+  {sign:"Scorpio",     range:[[10,23],[11,21]],trait:"intense, perceptive, and deeply private"},
+  {sign:"Sagittarius", range:[[11,22],[12,21]],trait:"adventurous, philosophical, and freedom-loving"},
+  {sign:"Capricorn",   range:[[12,22],[1,19]], trait:"disciplined, ambitious, and quietly resilient"},
+  {sign:"Aquarius",    range:[[1,20],[2,18]],  trait:"independent, idealistic, and ahead of your time"},
+  {sign:"Pisces",      range:[[2,19],[3,20]],  trait:"empathetic, dreamy, and emotionally porous"},
+];
+
+const ZODIAC_ADVICE = [
+  "The stars are shifting in your favor — but only if you act.",
+  "A planetary alignment this month amplifies your natural strengths.",
+  "Mercury's position suggests caution in communication this week.",
+  "Your ruling planet is entering a powerful new phase.",
+  "The cosmos are echoing your inner questions back at you.",
+];
+
+const NUM_MEANINGS = {
+  1:["The Pioneer",    "Leadership, independence, and originality. You forge your own path."],
+  2:["The Harmonizer","Sensitivity, diplomacy, and deep partnership. You feel what others don't say."],
+  3:["The Creator",   "Expression, creativity, and joy. You bring life and color to the world."],
+  4:["The Builder",   "Stability, structure, and discipline. You create things that last."],
+  5:["The Free Spirit","Change, freedom, and adventure. You resist being pinned down."],
+  6:["The Nurturer",  "Responsibility, care, and devotion. You hold others together."],
+  7:["The Seeker",    "Introspection, wisdom, and mystery. You search for deeper truth."],
+  8:["The Achiever",  "Power, ambition, and material mastery. Success is your language."],
+  9:["The Sage",      "Compassion, completion, and universal love. You see the bigger picture."],
+};
+
+const PERSONALITY_TYPES = [
+  ["The Visionary",  "You see potential where others see obstacles. Driven by ideas, often ahead of your time."],
+  ["The Analyzer",   "You deconstruct everything. You find comfort in patterns and discomfort in ambiguity."],
+  ["The Mediator",   "You feel tension in the room before it's spoken. You bridge gaps others don't see."],
+  ["The Leader",     "You naturally step up. People turn to you, sometimes before you've volunteered."],
+  ["The Explorer",   "Restless by design. You collect experiences more than things."],
+  ["The Caregiver",  "You put others first — sometimes to a fault. Your empathy is your superpower and weakness."],
+  ["The Strategist", "You play the long game. Three steps ahead, always evaluating odds."],
+  ["The Rebel",      "Rules feel like suggestions. You question everything — including this description."],
+];
+
+const SYNC_NUMBERS = {
+  111:"New beginnings are aligning. Your thoughts are manifesting rapidly.",
+  222:"You are in balance. Trust the process — you are exactly where you need to be.",
+  333:"Your guides are present. Expansion is available to you right now.",
+  444:"You are protected and supported. The foundation you've built is solid.",
+  555:"Major change is coming. Release what no longer serves you.",
+  777:"Spiritual awakening is near. You are on the right path.",
+  888:"Abundance flows toward you. Financial energy is shifting.",
+  999:"A chapter is closing. Completion brings new possibility.",
+};
+
+const TAROT = [
+  ["The Fool",         "A new beginning. Leap before you fully look — that's the point."],
+  ["The High Priestess","Hidden knowledge is available. Trust your intuition over logic."],
+  ["The Tower",        "Disruption is coming — or has already arrived. The collapse is the clearing."],
+  ["The Star",         "Hope after difficulty. You are more resilient than you've been showing."],
+  ["The Lovers",       "A crossroads involving another person — or your own internal split."],
+  ["The Hermit",       "Solitude carries wisdom right now. The answer isn't out there."],
+  ["Wheel of Fortune", "Cycles are turning. What goes down comes back around."],
+  ["The Moon",         "Illusion and intuition are both active. Not everything is as it appears."],
+  ["The Sun",          "Clarity, joy, and forward momentum. You are seen."],
+  ["Judgement",        "An awakening or reckoning. Something unresolved is asking to be faced."],
+];
+
+const LIFE_PHASES = [
+  ["Growth Phase",      "You are absorbing and expanding. This is a period of accumulation — information, experience, identity."],
+  ["Reflection Phase",  "Life is prompting you to look inward. Answers you seek are already inside you."],
+  ["Transition Phase",  "You are between chapters. The old is releasing; the new hasn't fully arrived yet."],
+  ["Integration Phase", "You are making sense of recent changes. Clarity is coming in pieces."],
+  ["Activation Phase",  "Dormant potential is waking up. This is a season to move and create."],
+];
+
+const ENERGY_STATES = [
+  ["High Vibration",     "Your energy field is expansive and magnetic. Others feel drawn to you."],
+  ["Realignment Needed", "Something in your energetic field is seeking resolution. Listen inward."],
+  ["Flowing Energy",     "You are in a state of ease. Resist the urge to overthink it."],
+  ["Blocked Alignment",  "A resistance pattern is active. Identify what you're avoiding."],
+  ["Rising Frequency",   "Your vibration is elevating. Old patterns may surface to be released."],
+];
+
+const LOA = [
+  "You are currently in vibrational alignment with what you desire.",
+  "Your intentions are manifesting faster than you recognize.",
+  "Focus your energy on what you truly want — the universe responds to clarity.",
+  "Scarcity thinking is the only thing slowing your abundance.",
+  "What you believe about yourself is what the universe confirms.",
+  "You attract what you are, not what you want. Become it first.",
+  "The gap between where you are and where you want to be is only belief.",
+];
+
+const BIORHYTHM_STATES = [
+  ["Physical Peak",       "Your body is operating at high efficiency. Act on physical goals now."],
+  ["Emotional Trough",    "Your emotional sensitivity is elevated. Be gentle with yourself today."],
+  ["Intellectual Peak",   "Mental clarity is at its sharpest. Tackle complex problems now."],
+  ["Critical Day",        "Two or more cycles are crossing zero — exercise care today."],
+  ["Physical Low",        "Your body needs recovery. Don't push through — rest is productive."],
+  ["Emotional Peak",      "You are emotionally attuned. Relationships and creative work flourish."],
+  ["Intellectual Trough", "Logic feels sluggish. Trust instinct over analysis today."],
+];
+
+const CITIES = [
+  "New York","Los Angeles","Chicago","Houston","Miami","Las Vegas","San Francisco","Seattle","Boston","Atlanta",
+  "London","Paris","Berlin","Madrid","Rome","Amsterdam","Vienna","Prague","Lisbon","Dublin",
+  "Tokyo","Shanghai","Beijing","Seoul","Mumbai","Delhi","Bangkok","Singapore","Hong Kong","Dubai",
+  "Sydney","Melbourne","Auckland","Cape Town","Johannesburg","Cairo","Lagos","Nairobi",
+  "Toronto","Vancouver","Montreal","Mexico City","São Paulo","Buenos Aires","Bogotá","Lima",
+  "Istanbul","Moscow","Warsaw","Barcelona","Munich","Zurich","Stockholm","Oslo","Copenhagen","Helsinki",
+  "Reykjavik","Kyoto","Osaka","Taipei","Kuala Lumpur","Jakarta","Manila","Karachi","Lahore","Dhaka",
+  "Casablanca","Accra","Addis Ababa","Riyadh","Tel Aviv","Athens","Budapest","Bucharest","Kyiv","Tbilisi"
+];
+const THEMES = ["Career","Relationships","Creativity","Health","Abundance","Purpose"];
+
+// Pseudoscience level per module: [level 1-5, label, color var]
+const BS_LEVELS = {
+  numerology:       [3, "Moderate BS",   "--bs3"],
+  barnum:           [5, "Peak BS",       "--bs1"],
+  cold_reading:     [5, "Peak BS",       "--bs1"],
+  personality_type: [4, "High BS",       "--bs2"],
+  astrology:        [4, "High BS",       "--bs2"],
+  synchronicity:    [4, "High BS",       "--bs2"],
+  tarot:            [5, "Peak BS",       "--bs1"],
+  life_phases:      [3, "Moderate BS",   "--bs3"],
+  energy_language:  [5, "Peak BS",       "--bs1"],
+  law_of_attraction:[5, "Peak BS",       "--bs1"],
+  biorhythm:        [2, "Low-Mod BS",    "--bs4"],
+  alignment:        [5, "Peak BS",       "--bs1"],
+};
+
+const EXPLAIN_TEXTS = {
+  numerology:       "Numerology reduces your name to a single digit via arbitrary letter-to-number mappings. The meanings are vague enough to resonate with almost anyone. The math looks rigorous; the output is astrology in arithmetic clothing. This is the Barnum/Forer effect dressed in numbers.",
+  barnum:           "Classic 'Barnum statements,' validated by Bertram Forer in 1948. He gave students identical profiles copied from a horoscope; they rated accuracy at 4.3/5. Vague, flattering, or universally relatable statements feel personal because we self-filter them through our own experience.",
+  cold_reading:     "Cold reading exploits statistically probable life experiences. 'Someone who hasn't been fully honest' and 'a decision you're avoiding' describe nearly everyone at nearly any time. The subject does the interpretive work — the reader provides only a hook broad enough to catch anything.",
+  personality_type: "Personality archetypes (and commercial cousins like MBTI, Enneagram) are assigned randomly here — but most people find their assigned type 'accurate.' Labels are broad enough to flatter while exploiting self-serving bias: we remember the parts that fit and discard the rest.",
+  astrology:        "Sun sign astrology divides all humanity into 12 categories by birth month. Each profile is written to be broadly appealing. Controlled studies consistently show people cannot identify their own sign from a blind lineup at rates above chance. The mechanism is literary, not celestial.",
+  synchronicity:    "Synchronicity numbers exploit confirmation bias and apophenia — the human tendency to find meaningful patterns in random data. You notice 11:11 because you've been primed to look; you don't log the 11:43s. Each number has a pre-written meaning vague enough to apply at most moments.",
+  tarot:            "Tarot interpretations are deliberately multi-directional — they apply to love, career, health, or inner conflict with equal legitimacy. The subject unconsciously selects whichever reading fits their current preoccupation. This is the 'shotgun' approach: broad enough to hit something, specific enough to feel aimed.",
+  life_phases:      "Life phase labels work because most people can map their experience onto any category with minimal creative interpretation. 'Between chapters' and 'absorbing new experiences' describe nearly every adult at nearly every point in their life.",
+  energy_language:  "'Energy' and 'vibration' borrow authority from real physics (frequency, fields, resonance) while meaning nothing measurable in this context. The vagueness is the feature — it's resistant to disproof because there's no falsifiable claim to test.",
+  law_of_attraction:"The Law of Attraction is unfalsifiable by design: success confirms alignment, failure means your beliefs were blocking you. This circular logic shifts all blame onto the believer. It borrows from real psychology (goal visualization, optimism) while discarding the empirical parts.",
+  biorhythm:        "Biorhythm theory (23/28/33-day cycles) has been repeatedly tested and found to have no predictive validity. People perform no differently on 'peak' vs 'trough' days across controlled studies. It feels true because the descriptions map to universal human experience regardless of timing.",
+  alignment:        "Completely random — cities, themes, and scores are all selected arbitrarily and then sorted to present a convincing 'top 3.' The percentage and ranking create an illusion of precision. High numbers feel meaningful even when the underlying data is pure noise (Huff's How to Lie with Statistics, 1954).",
+};
+
+const TESTIMONIALS = [
+  {stars:5, text:"I was skeptical at first, but this reading described my soul journey PERFECTLY. The Transition Phase hit different. Sharing with my whole coven.", author:"Moonchild_Raven, ⭐ Verified Seeker"},
+  {stars:5, text:"My numerology number is 7 and it explained literally everything wrong in my life. I've now restructured my entire business around this. Life-changing.", author:"Brad K., Life Coach & Entrepreneur"},
+  {stars:5, text:"I sent this to my ex and he FINALLY understood why we weren't energetically compatible. The High Vibration reading confirmed what I always knew.", author:"TarotQueen88"},
+  {stars:5, text:"As a former skeptic I can say: this is different. The accuracy is beyond what science can explain. My therapist recommends it now.", author:"Jessica M., Wellness Advocate"},
+  {stars:5, text:"The geographic alignment told me to move to Reykjavik for my Creativity alignment and honestly? I'm doing it. Sometimes the universe just knows.", author:"Derek_Wanderlight"},
+  {stars:5, text:"Got my Law of Attraction reading and within 3 days I manifested a parking spot AND a text from someone I was thinking about. Coincidence? I think not.", author:"SpiritualAF_2024"},
+  {stars:4, text:"Gave it 4 stars only because the app crashed once but the reading itself was spot on. My cold reading prompt made me cry on public transit.", author:"Anonymous Seeker"},
+];
+
+const BIAS_DATA = [
+  {name:"Barnum / Forer Effect", tag:"Core Mechanism", usedIn:"Personality Insights, Numerology, All modules",
+   def:"The tendency to accept vague, general personality descriptions as uniquely applicable to oneself. Demonstrated by psychologist Bertram Forer in 1948 — subjects rated an identical horoscope-derived profile an average of 4.3/5 for accuracy.",
+   example:"'You have a tendency to be self-critical' — true of virtually everyone, yet feels personally targeted."},
+  {name:"Confirmation Bias", tag:"Perception", usedIn:"Synchronicity, All modules",
+   def:"The tendency to search for, interpret, and remember information that confirms one's preexisting beliefs while ignoring contradictory evidence.",
+   example:"You see 11:11 on a clock and remember it. You see 11:43 and don't log it. Over time you believe 11:11 appears unusually often."},
+  {name:"Apophenia", tag:"Pattern Recognition", usedIn:"Synchronicity, Numerology",
+   def:"The tendency to perceive meaningful connections between unrelated things. A normal human cognitive function that becomes problematic when elevated.",
+   example:"Noticing that three good things happened on days when your 'lucky number' appeared — ignoring the bad days with the same number."},
+  {name:"Self-Serving Bias", tag:"Memory", usedIn:"Personality Types, Astrology",
+   def:"The tendency to remember the parts of feedback that flatter us and forget or minimize the parts that don't.",
+   example:"A personality archetype says you're both 'a natural leader' and 'sometimes avoidant' — people remember the leader part."},
+  {name:"Illusory Precision", tag:"Statistics", usedIn:"Alignment Map, Numerology",
+   def:"The false sense of accuracy conveyed by presenting random data with specific numbers, percentages, or rankings — even when the underlying values are fabricated.",
+   example:"'Tokyo: 94% Career Alignment' sounds specific and scientific. The number was randomly generated between 70 and 97."},
+  {name:"Unfalsifiability", tag:"Logic", usedIn:"Law of Attraction, Energy Language",
+   def:"A claim designed so that no possible outcome can disprove it. By covering every scenario, it appears to explain everything while actually predicting nothing.",
+   example:"If abundance doesn't arrive, your beliefs were 'blocking' it. If it does, the Law of Attraction worked. No outcome can contradict the claim."},
+  {name:"Authority Borrowing", tag:"Language", usedIn:"Energy Language, Biorhythm",
+   def:"Using the vocabulary of legitimate science — 'energy,' 'frequency,' 'vibration,' 'cycles' — without the rigorous methodology that gives those terms meaning.",
+   example:"'Your energetic frequency is elevating' borrows from physics but refers to nothing measurable. The scientific-sounding word substitutes for scientific evidence."},
+  {name:"Cold Reading", tag:"Social Engineering", usedIn:"Cold Reading module",
+   def:"A technique used by mentalists and psychics to make seemingly specific statements using broad, statistically probable language — then letting the subject fill in the specifics.",
+   example:"'Someone close to you has been less than fully honest recently.' Nearly universal. The listener supplies the name and situation themselves."},
+  {name:"Texas Sharpshooter Fallacy", tag:"Statistics", usedIn:"Alignment Map, Synchronicity",
+   def:"Drawing a target around where the bullets already landed. Selecting data after the fact to appear as though it was predicted in advance.",
+   example:"Presenting only the top 3 city alignments from 10 random results makes it look like meaningful signal was extracted from noise."},
+  {name:"Regression to the Mean", tag:"Statistics", usedIn:"Biorhythm",
+   def:"Extreme results tend to be followed by more average ones — a statistical artifact, not a causal pattern. Biorhythm charts exploit this by timing 'advice' around expected normal fluctuations.",
+   example:"You feel terrible (a low point). The biorhythm chart says you're in a physical trough. You feel better soon — as you statistically would anyway. The chart gets credit."},
+  {name:"Shotgun Technique", tag:"Social Engineering", usedIn:"Tarot, Cold Reading",
+   def:"Making many broad statements so that at least some will resonate — then focusing on the hits while both parties ignore the misses.",
+   example:"A tarot card says 'a crossroads involving another person — or your own internal split.' Nearly every life situation fits one of those two categories."},
+  {name:"Subjective Validation", tag:"Perception", usedIn:"All modules",
+   def:"Perceiving two unrelated or coincidental events as meaningfully connected because a belief, expectation, or desire requires them to be.",
+   example:"Your reading says 'a transition is near.' You get a new job offer that week. The reading feels prophetic — ignoring that transitions happen regularly regardless."},
+];
+
+// ═══════════════════════ UTILS ═══════════════════════
+
+// Deck-based picker: cycles through all items before repeating any
+const _decks = {};
+function deckPick(arr, key) {
+  if (!_decks[key] || _decks[key].length === 0) {
+    // refill and shuffle
+    _decks[key] = [...arr];
+    for (let i = _decks[key].length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [_decks[key][i], _decks[key][j]] = [_decks[key][j], _decks[key][i]];
+    }
+  }
+  return _decks[key].pop();
+}
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function pickN(arr, n) {
+  const a=[...arr], r=[];
+  for(let i=0;i<n&&a.length;i++) r.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);
+  return r;
+}
+function rand(min,max) { return Math.floor(Math.random()*(max-min+1))+min; }
+
+const VOWELS = new Set(['A','E','I','O','U']);
+
+function pyNum(str) {
+  // Reduce any number to single digit (unless master number 11/22/33)
+  function reduce(n) {
+    while (n > 9 && n !== 11 && n !== 22 && n !== 33) {
+      n = String(n).split('').reduce((s,d)=>s+parseInt(d),0);
+    }
+    return n;
+  }
+  const map={};
+  for(let i=1;i<=26;i++) map[String.fromCharCode(64+i)]=(i%9)||9;
+  const letters = str.toUpperCase().split('').filter(c=>c>='A'&&c<='Z');
+  const all     = reduce(letters.reduce((s,c)=>s+(map[c]||0),0));
+  const vowelSum= reduce(letters.filter(c=>VOWELS.has(c)).reduce((s,c)=>s+(map[c]||0),0));
+  const consSum = reduce(letters.filter(c=>!VOWELS.has(c)).reduce((s,c)=>s+(map[c]||0),0));
+  return { expression: all, soulUrge: vowelSum, personality: consSum };
+}
+
+function numerologyNum(name) {
+  return pyNum(name).expression;
+}
+
+function getZodiac(month,day) {
+  for(const z of ZODIAC) {
+    const [s,e]=z.range;
+    if((month===s[0]&&day>=s[1])||(month===e[0]&&day<=e[1])) return z;
+  }
+  return ZODIAC[9];
+}
+
+function isModuleOn(id) {
+  const el=document.getElementById('mod_'+id);
+  return el ? el.checked : true;
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function bsBadge(moduleId) {
+  const cfg = BS_LEVELS[moduleId];
+  if(!cfg) return '';
+  const [level, label, colorVar] = cfg;
+  const stars = '●'.repeat(level) + '○'.repeat(5-level);
+  return `<div class="bs-badge" style="color:var(${colorVar});border:1px solid var(${colorVar});opacity:0.85">${stars} ${label}</div>`;
+}
+
+// ═══════════════════════ MODULE GENERATORS ═══════════════════════
+
+function explainBox(key) {
+  const on = document.getElementById('explainToggle').checked;
+  return EXPLAIN_TEXTS[key] ? `
+    <div class="explain-box ${on?'visible':''}" data-explain="${key}">
+      <div class="explain-label">⚠ Why It Works</div>
+      <div class="explain-text">${EXPLAIN_TEXTS[key]}</div>
+    </div>` : '';
+}
+
+function moduleCard(title, moduleId, body, delay) {
+  return `
+    <div class="module-card open" style="animation-delay:${delay}ms">
+      <div class="module-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="module-header-left">
+          <div class="module-title">${title}</div>
+        </div>
+        <div class="module-header-right">
+          ${bsBadge(moduleId)}
+          <div class="module-chevron">▼</div>
+        </div>
+      </div>
+      <div class="module-body">${body}${explainBox(moduleId)}</div>
+    </div>`;
+}
+
+const generators = {
+  numerology(name) {
+    const {expression, soulUrge, personality} = pyNum(name);
+    const [eLbl, eDesc] = NUM_MEANINGS[expression] || NUM_MEANINGS[1];
+    const [sLbl]        = NUM_MEANINGS[soulUrge]   || NUM_MEANINGS[1];
+    const [pLbl]        = NUM_MEANINGS[personality] || NUM_MEANINGS[1];
+    return moduleCard("✦ Numerology","numerology",`
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
+        <div style="border:1px solid var(--border);padding:10px">
+          <div style="font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px">Expression</div>
+          <div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;color:var(--accent)">${expression}</div>
+          <div style="font-size:11px;color:var(--muted2)">${eLbl}</div>
+        </div>
+        <div style="border:1px solid var(--border);padding:10px">
+          <div style="font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px">Soul Urge</div>
+          <div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;color:var(--accent)">${soulUrge}</div>
+          <div style="font-size:11px;color:var(--muted2)">${sLbl}</div>
+        </div>
+        <div style="border:1px solid var(--border);padding:10px">
+          <div style="font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px">Personality</div>
+          <div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;color:var(--accent)">${personality}</div>
+          <div style="font-size:11px;color:var(--muted2)">${pLbl}</div>
+        </div>
+      </div>
+      <div class="body-text">${eDesc}</div>`,0);
+  },
+  barnum() {
+    const s=pickN(BARNUM,3);
+    return moduleCard("✦ Personality Insights","barnum",`
+      <ul class="bullet-list">${s.map(x=>`<li>${x}</li>`).join('')}</ul>`,80);
+  },
+  cold_reading() {
+    const p=pickN(COLD_READING,2);
+    return moduleCard("✦ Psychic Impression","cold_reading",`
+      <ul class="bullet-list">${p.map(x=>`<li>${x}</li>`).join('')}</ul>`,160);
+  },
+  personality_type() {
+    const [t,d]=deckPick(PERSONALITY_TYPES,'personality_type');
+    return moduleCard("✦ Personality Archetype","personality_type",`
+      <div class="highlight-value">${t}</div>
+      <div class="body-text">${d}</div>`,240);
+  },
+  astrology(month,day) {
+    if(!month) return '';
+    const z=getZodiac(month,day), adv=pick(ZODIAC_ADVICE);
+    return moduleCard("✦ Astrology","astrology",`
+      <div class="highlight-value">${z.sign}</div>
+      <ul class="bullet-list">
+        <li>You are ${z.trait}.</li>
+        <li>${adv}</li>
+      </ul>`,320);
+  },
+  synchronicity() {
+    const keys=Object.keys(SYNC_NUMBERS), num=keys[Math.floor(Math.random()*keys.length)];
+    return moduleCard("✦ Synchronicity Signal","synchronicity",`
+      <div class="highlight-value">${num}</div>
+      <div class="body-text">${SYNC_NUMBERS[num]}</div>`,400);
+  },
+  tarot() {
+    const [c,d]=deckPick(TAROT,'tarot');
+    return moduleCard("✦ Tarot Pull","tarot",`
+      <div class="highlight-value">${c}</div>
+      <div class="body-text">${d}</div>`,480);
+  },
+  life_phases() {
+    const [p,d]=deckPick(LIFE_PHASES,'life_phases');
+    return moduleCard("✦ Life Phase","life_phases",`
+      <div class="highlight-value">${p}</div>
+      <div class="body-text">${d}</div>`,560);
+  },
+  energy_language() {
+    const [s,d]=deckPick(ENERGY_STATES,'energy_states');
+    return moduleCard("✦ Energetic Status","energy_language",`
+      <div class="highlight-value">${s}</div>
+      <div class="body-text">${d}</div>`,640);
+  },
+  law_of_attraction() {
+    const s=pickN(LOA,2);
+    return moduleCard("✦ Law of Attraction","law_of_attraction",`
+      <ul class="bullet-list">${s.map(x=>`<li>${x}</li>`).join('')}</ul>`,720);
+  },
+  biorhythm(month, day, year) {
+    // Real biorhythm calculation: sine wave position for each cycle
+    // Physical=23 days, Emotional=28 days, Intellectual=33 days
+    if (!year) {
+      // No DOB — fall back to random state
+      const [s,d]=deckPick(BIORHYTHM_STATES,'biorhythm');
+      return moduleCard("✦ Biorhythm Cycle","biorhythm",`
+        <div class="highlight-value">${s}</div>
+        <div class="body-text">${d}
+        <div style="margin-top:8px;font-size:10px;color:var(--muted)">Enter birth date for calculated cycles.</div></div>`,800);
+    }
+    const dob  = new Date(year, month-1, day);
+    const today= new Date();
+    const days = Math.floor((today - dob) / 86400000);
+
+    const physical     = Math.sin(2 * Math.PI * days / 23);
+    const emotional    = Math.sin(2 * Math.PI * days / 28);
+    const intellectual = Math.sin(2 * Math.PI * days / 33);
+
+    function pct(v) { return Math.round((v + 1) / 2 * 100); }
+    function bar(v, color) {
+      const p = pct(v);
+      const label = v > 0.5 ? 'Peak' : v < -0.5 ? 'Low' : 'Neutral';
+      return `
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+            <span style="font-size:10px;color:var(--muted2)">${color === 'phys' ? 'Physical (23-day)' : color === 'emot' ? 'Emotional (28-day)' : 'Intellectual (33-day)'}</span>
+            <span style="font-size:10px;color:var(--accent)">${label} — ${p}%</span>
+          </div>
+          <div style="height:4px;background:var(--border);position:relative">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:${p}%;background:${color==='phys'?'var(--accent)':color==='emot'?'var(--accent2)':'var(--accent3)'};transition:width 0.8s ease"></div>
+          </div>
+        </div>`;
+    }
+
+    const isCritical = [physical, emotional, intellectual].some(v => Math.abs(v) < 0.1);
+    const summary = isCritical
+      ? "Critical Day — one or more cycles are crossing zero. Exercise care and avoid major decisions."
+      : physical > 0.5 && intellectual > 0.5
+        ? "Physical and intellectual energies are both elevated. A strong day for focused output."
+        : emotional < -0.5
+          ? "Emotional cycle is in a trough. Be patient with yourself and others today."
+          : "Cycles are in a moderate phase. A stable, unremarkable day energetically.";
+
+    return moduleCard("✦ Biorhythm Cycle","biorhythm",`
+      ${bar(physical,'phys')}${bar(emotional,'emot')}${bar(intellectual,'intl')}
+      <div class="body-text" style="margin-top:4px">${summary}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:6px">Day ${days.toLocaleString()} since birth</div>`,800);
+  },
+  alignment() {
+    const cities=pickN(CITIES,6).map(c=>({city:c,theme:pick(THEMES),pct:rand(71,97)}));
+    cities.sort((a,b)=>b.pct-a.pct);
+    const top3=cities.slice(0,3);
+    const rows=top3.map(m=>`
+      <div class="alignment-row">
+        <div class="alignment-city">${m.city}</div>
+        <div class="alignment-theme">${m.theme}</div>
+        <div class="alignment-bar"><div class="alignment-bar-fill" style="width:0" data-pct="${m.pct}"></div></div>
+        <div class="alignment-pct">${m.pct}%</div>
+      </div>`).join('');
+    return moduleCard("✦ Geographic Alignment","alignment",rows,880);
+  },
+};
+
+// ═══════════════════════ SESSION STATE ═══════════════════════
+
+let sessionScores = [];
+let readingCount = 0;
+let currentReadingText = '';
+
+function updateStats() {
+  document.getElementById('statReadings').textContent = readingCount;
+  if(sessionScores.length) {
+    const avg = (sessionScores.reduce((a,b)=>a+b,0)/sessionScores.length).toFixed(0);
+    document.getElementById('statAvg').textContent = avg + '%';
+  }
+}
+
+// ═══════════════════════ GENERATOR ═══════════════════════
+
+const MODULES_LIST = [
+  {id:"numerology",label:"Numerology"},
+  {id:"barnum",label:"Personality"},
+  {id:"cold_reading",label:"Cold Reading"},
+  {id:"personality_type",label:"Archetype"},
+  {id:"astrology",label:"Astrology"},
+  {id:"synchronicity",label:"Synchronicity"},
+  {id:"tarot",label:"Tarot"},
+  {id:"life_phases",label:"Life Phase"},
+  {id:"energy_language",label:"Energy"},
+  {id:"law_of_attraction",label:"LOA"},
+  {id:"biorhythm",label:"Biorhythm"},
+  {id:"alignment",label:"Alignment Map"},
+];
+
+function initModuleGrid() {
+  document.getElementById('moduleGrid').innerHTML = MODULES_LIST.map(m=>`
+    <label class="mod-check">
+      <input type="checkbox" id="mod_${m.id}" checked> ${m.label}
+    </label>`).join('');
+}
+
+function buildReading(name, month, day, year) {
+  let html = '';
+
+  if(isModuleOn('numerology'))       { html += generators.numerology(name); }
+  if(isModuleOn('barnum'))           { html += generators.barnum(); }
+  if(isModuleOn('cold_reading'))     { html += generators.cold_reading(); }
+  if(isModuleOn('personality_type')) { html += generators.personality_type(); }
+  if(isModuleOn('astrology'))        { html += generators.astrology(month, day); }
+  if(isModuleOn('synchronicity'))    { html += generators.synchronicity(); }
+  if(isModuleOn('tarot'))            { html += generators.tarot(); }
+  if(isModuleOn('life_phases'))      { html += generators.life_phases(); }
+  if(isModuleOn('energy_language'))  { html += generators.energy_language(); }
+  if(isModuleOn('law_of_attraction')){ html += generators.law_of_attraction(); }
+  if(isModuleOn('biorhythm'))        { html += generators.biorhythm(month, day, year); }
+  if(isModuleOn('alignment'))        { html += generators.alignment(); }
+
+  return html;
+}
+
+function fraudBanner() {
+  const bsModulesOn = MODULES_LIST.filter(m => isModuleOn(m.id) && BS_LEVELS[m.id]);
+  const avgBS = bsModulesOn.length
+    ? Math.round(bsModulesOn.reduce((s,m)=>s+BS_LEVELS[m.id][0],0) / bsModulesOn.length * 20)
+    : 60;
+  return `
+    <div class="fraud-banner">
+      <div style="flex:1">
+        <div class="fraud-label">Overall Pseudoscience Index</div>
+        <div class="fraud-meter"><div class="fraud-fill" style="width:0" data-target="${avgBS}"></div></div>
+        <div class="fraud-note" style="margin-top:5px">Based on ${bsModulesOn.length} active modules</div>
+      </div>
+      <div style="text-align:right">
+        <div class="fraud-pct">${avgBS}%</div>
+        <div class="fraud-note">Certified BS</div>
+      </div>
+    </div>`;
+}
+
+function forerSection() {
+  return `
+    <div class="forer-section">
+      <div class="forer-box">
+        <div class="forer-title">How Accurate Did This Feel?</div>
+        <div class="score-options">
+          <button class="score-option" onclick="selectScore(this,95)">1 — Uncanny. This described me perfectly.</button>
+          <button class="score-option" onclick="selectScore(this,82)">2 — Mostly accurate. Several things resonated.</button>
+          <button class="score-option" onclick="selectScore(this,65)">3 — Some things fit, some didn't.</button>
+          <button class="score-option" onclick="selectScore(this,28)">4 — Didn't feel accurate at all.</button>
+        </div>
+        <div class="confidence-chart" id="confChart">
+          <div class="chart-title">Accuracy Ratings — How Others Score Readings Like This</div>
+          <div class="chart-row">
+            <div class="chart-label">You rated it</div>
+            <div class="chart-bar-wrap"><div class="chart-bar-fill chart-bar-you" id="chartYou" style="width:0">—</div></div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-label">Typical range</div>
+            <div class="chart-bar-wrap"><div class="chart-bar-fill chart-bar-avg" style="width:82%">~80%</div></div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-label">Forer's 1948 study</div>
+            <div class="chart-bar-wrap"><div class="chart-bar-fill chart-bar-forer" style="width:86%">86%</div></div>
+          </div>
+          <div class="forer-verdict" id="forerVerdict"></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function actionBar() {
+  return `
+    <div class="action-bar">
+      <button class="btn btn-ghost" onclick="shareReading()">⬆ Copy Reading</button>
+      <button class="btn btn-ghost" onclick="rerollReading()">⟳ Re-roll</button>
+    </div>`;
+}
+
+function generateReading() {
+  const name = document.getElementById('nameInput').value.trim() || 'Seeker';
+  const dobVal = document.getElementById('dobInput').value;
+  let month=null, day=null, year=null;
+  if(dobVal) { const d=new Date(dobVal+'T12:00:00'); month=d.getMonth()+1; day=d.getDate(); year=d.getFullYear(); }
+
+  readingCount++;
+  updateStats();
+
+  const now = new Date();
+  const ts = now.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  const html = `
+    ${fraudBanner()}
+    <div class="reading-meta">Reading for: ${name} &nbsp;|&nbsp; Generated: ${ts} &nbsp;|&nbsp; Ref: BS-${Math.random().toString(36).slice(2,8).toUpperCase()}</div>
+    ${buildReading(name, month, day, year)}
+    ${forerSection()}
+    ${actionBar()}`;
+
+  const el = document.getElementById('reading');
+  el.style.display = 'block';
+  el.innerHTML = html;
+
+  document.getElementById('rerollBtn').style.display = 'inline-block';
+
+  // animate fraud meter
+  setTimeout(()=>{
+    const fill=el.querySelector('.fraud-fill');
+    if(fill) fill.style.width = fill.dataset.target + '%';
+    el.querySelectorAll('.alignment-bar-fill').forEach(b=>{
+      const pct=b.dataset.pct; b.style.width='0';
+      setTimeout(()=>b.style.width=pct+'%',100);
+    });
+  }, 150);
+
+  // build share text
+  currentReadingText = buildShareText(name, ts, el);
+}
+
+function buildShareText(name, ts, el) {
+  let lines = [`BS-A-TRON 3000 — Reading for ${name} (${ts})\n`];
+  el.querySelectorAll('.module-card').forEach(card => {
+    const title = card.querySelector('.module-title')?.textContent || '';
+    const val = card.querySelector('.highlight-value')?.textContent || '';
+    const bullets = [...card.querySelectorAll('.bullet-list li')].map(li=>li.textContent.trim());
+    if(val) lines.push(`${title}: ${val}`);
+    else if(bullets.length) lines.push(`${title}: ${bullets.join(' | ')}`);
+  });
+  lines.push('\n[Generated by BS-A-TRON 3000 — all outputs are random]');
+  return lines.join('\n');
+}
+
+function rerollReading() {
+  const name = document.getElementById('nameInput').value.trim() || 'Seeker';
+  const dobVal = document.getElementById('dobInput').value;
+  let month=null, day=null, year=null;
+  if(dobVal) { const d=new Date(dobVal+'T12:00:00'); month=d.getMonth()+1; day=d.getDate(); year=d.getFullYear(); }
+
+  readingCount++;
+  updateStats();
+
+  const now = new Date();
+  const ts = now.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  const el = document.getElementById('reading');
+  el.innerHTML = `
+    ${fraudBanner()}
+    <div class="reading-meta">Reading for: ${name} &nbsp;|&nbsp; Generated: ${ts} &nbsp;|&nbsp; Ref: BS-${Math.random().toString(36).slice(2,8).toUpperCase()}</div>
+    ${buildReading(name, month, day, year)}
+    ${forerSection()}
+    ${actionBar()}`;
+
+  el.querySelectorAll('.module-card').forEach(c=>c.classList.add('rerolling'));
+
+  setTimeout(()=>{
+    const fill=el.querySelector('.fraud-fill');
+    if(fill) fill.style.width = fill.dataset.target + '%';
+    el.querySelectorAll('.alignment-bar-fill').forEach(b=>{
+      const pct=b.dataset.pct; b.style.width='0';
+      setTimeout(()=>b.style.width=pct+'%',100);
+    });
+  }, 100);
+
+  currentReadingText = buildShareText(name, ts, el);
+  showToast('Reading re-rolled!');
+}
+
+function resetReading() {
+  document.getElementById('reading').style.display='none';
+  document.getElementById('reading').innerHTML='';
+  document.getElementById('nameInput').value='';
+  document.getElementById('dobInput').value='';
+  document.getElementById('rerollBtn').style.display='none';
+}
+
+function selectScore(btn, pct) {
+  document.querySelectorAll('.score-option').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  sessionScores.push(pct);
+  updateStats();
+
+  const chart=document.getElementById('confChart');
+  const you=document.getElementById('chartYou');
+  const verdict=document.getElementById('forerVerdict');
+
+  chart.classList.add('visible');
+  setTimeout(()=>{ you.style.width=pct+'%'; you.textContent=pct+'%'; },100);
+
+  verdict.innerHTML = pct >= 65
+    ? `<strong>The Forer Effect, confirmed.</strong> You rated a randomly-generated reading ${pct}% accurate. Bertram Forer's 1948 subjects rated an identical horoscope-derived profile 86% accurate. Your brain assembled a coherent, personal narrative from statistically probable noise. Every output above was selected at random.`
+    : `<strong>Sharp eye.</strong> You rated this ${pct}% accurate — lower than the typical 80%+ most people give. Either the random outputs happened to miss your blind spots, or you're already familiar with these techniques. The Barnum Effect still generated the reading; you just filtered it more critically than most.`;
+}
+
+function toggleExplain() {
+  const on=document.getElementById('explainToggle').checked;
+  document.querySelectorAll('.explain-box').forEach(b=>b.classList.toggle('visible',on));
+}
+
+function shareReading() {
+  if(!currentReadingText) { showToast('Generate a reading first'); return; }
+  navigator.clipboard.writeText(currentReadingText)
+    .then(()=>showToast('Reading copied to clipboard!'))
+    .catch(()=>showToast('Copy failed — try manually'));
+}
+
+// ═══════════════════════ A/B MODE ═══════════════════════
+
+function generateAB() {
+  const name = document.getElementById('abNameInput').value.trim() || 'Seeker';
+
+  function quickReading() {
+    return [
+      ['Personality Type', pick(PERSONALITY_TYPES)[0]],
+      ['Life Phase',       pick(LIFE_PHASES)[0]],
+      ['Energetic State',  pick(ENERGY_STATES)[0]],
+      ['Tarot Card',       pick(TAROT)[0]],
+      ['Core Trait',       pick(BARNUM)],
+    ];
+  }
+
+  const readingA = quickReading();
+  const readingB = quickReading();
+
+  function panelHTML(label, items, side) {
+    const rows=items.map(([k,v])=>`
+      <div class="ab-item">
+        <div class="ab-item-label">${k}</div>
+        <div>${v}</div>
+      </div>`).join('');
+    return `
+      <div class="ab-panel" id="abPanel${side}">
+        <div class="ab-panel-label">Reading ${label}</div>
+        ${rows}
+        <button class="ab-choose-btn" id="abBtn${side}" onclick="chooseAB('${side}')">
+          This one feels more accurate
+        </button>
+      </div>`;
+  }
+
+  document.getElementById('ab-output').innerHTML = `
+    <div class="ab-grid">
+      ${panelHTML('A', readingA, 'A')}
+      ${panelHTML('B', readingB, 'B')}
+    </div>
+    <div class="ab-reveal" id="abReveal"></div>`;
+}
+
+function chooseAB(side) {
+  ['A','B'].forEach(s => {
+    document.getElementById('abPanel'+s).classList.remove('chosen');
+    const btn=document.getElementById('abBtn'+s);
+    btn.classList.remove('chosen-btn');
+    btn.textContent='This one feels more accurate';
+  });
+  document.getElementById('abPanel'+side).classList.add('chosen');
+  const chosenBtn=document.getElementById('abBtn'+side);
+  chosenBtn.classList.add('chosen-btn');
+  chosenBtn.textContent='✓ You chose this one';
+
+  const other = side==='A' ? 'B' : 'A';
+  const reveal=document.getElementById('abReveal');
+  reveal.classList.add('visible');
+  reveal.innerHTML = `
+    <strong style="color:var(--accent)">You chose Reading ${side}.</strong><br><br>
+    Both readings were generated using the same random process from the same data pools.
+    Neither was more personalized, more accurate, or more aligned with you than the other.
+    Reading ${side} resonated simply because of which random outputs happened to activate
+    your existing thoughts, concerns, or self-image at this moment.<br><br>
+    This is the core mechanism of all pseudoscience personalization: not accuracy,
+    but the <em>illusion</em> of accuracy created by vague, broadly applicable language
+    processed through your own interpretive mind. The reading doesn't know you.
+    <strong>You know you — and you projected that knowledge onto the reading.</strong>`;
+}
+
+// ═══════════════════════ BIAS ENCYCLOPEDIA ═══════════════════════
+
+function renderBiases(data) {
+  document.getElementById('biasCount').textContent = `Showing ${data.length} of ${BIAS_DATA.length} entries`;
+  document.getElementById('biasCards').innerHTML = data.length
+    ? data.map((b,i)=>`
+      <div class="bias-card" id="bcard${i}">
+        <div class="bias-card-header" onclick="document.getElementById('bcard${i}').classList.toggle('open')">
+          <div class="bias-name">${b.name}</div>
+          <div class="bias-tag">${b.tag}</div>
+        </div>
+        <div class="bias-body">
+          <div class="bias-def">${b.def}</div>
+          <div class="bias-example">${b.example}</div>
+          <div class="bias-used-in">▸ Used in: ${b.usedIn}</div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state">No biases match your search.</div>';
+}
+
+function filterBiases() {
+  const q=document.getElementById('biasSearch').value.toLowerCase();
+  renderBiases(q ? BIAS_DATA.filter(b=>(b.name+b.tag+b.def+b.usedIn).toLowerCase().includes(q)) : BIAS_DATA);
+}
+
+// ═══════════════════════ TABS ═══════════════════════
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════════════ TESTIMONIALS ═══════════════════════
+
+let tIdx = 0;
+function initTestimonials() {
+  const slides=document.getElementById('testimonialSlides');
+  const dots=document.getElementById('testimonialDots');
+  slides.innerHTML = TESTIMONIALS.map((t,i)=>`
+    <div class="testimonial-slide ${i===0?'active':''}" id="tslide${i}">
+      <div class="testimonial-stars">${'★'.repeat(t.stars)}${'☆'.repeat(5-t.stars)}</div>
+      <div class="testimonial-text">"${t.text}"</div>
+      <div class="testimonial-author">— ${t.author}</div>
+    </div>`).join('');
+  dots.innerHTML = TESTIMONIALS.map((_,i)=>`<div class="t-dot ${i===0?'active':''}" onclick="goTestimonial(${i})"></div>`).join('');
+
+  setInterval(()=>{
+    tIdx=(tIdx+1)%TESTIMONIALS.length;
+    goTestimonial(tIdx);
+  }, 5000);
+}
+
+function goTestimonial(i) {
+  document.querySelectorAll('.testimonial-slide').forEach((s,j)=>s.classList.toggle('active',j===i));
+  document.querySelectorAll('.t-dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+  tIdx=i;
+}
+
+// ═══════════════════════ INIT ═══════════════════════
+
+function init() {
+  initModuleGrid();
+  initTestimonials();
+  renderBiases(BIAS_DATA);
+  document.getElementById('statTime').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+init();
+</script>
+</body>
+</html>
